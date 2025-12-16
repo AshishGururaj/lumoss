@@ -4,11 +4,14 @@ This guide explains how to deploy the Cricket Event Organizer Platform to Railwa
 
 ## Files Created for Deployment
 
+- `Dockerfile` - Docker configuration for reliable builds (recommended)
 - `start.sh` - Startup script that collects static files, runs migrations, and starts the server
 - `Procfile` - Process file for Heroku/Railway
-- `railway.json` - Railway-specific configuration
-- `nixpacks.toml` - Nixpacks build configuration
+- `railway.json` - Railway-specific configuration (uses Dockerfile)
+- `railway.toml` - Alternative Railway configuration
+- `nixpacks.toml` - Nixpacks build configuration (fallback)
 - `runtime.txt` - Python version specification
+- `.dockerignore` - Files to exclude from Docker builds
 
 ## Environment Variables
 
@@ -32,13 +35,17 @@ Set these environment variables in your deployment platform:
 ## Railway Deployment
 
 1. Connect your GitHub repository to Railway
-2. Railway will automatically detect the project
+2. Railway will automatically detect the project (it will use the Dockerfile)
 3. Add a PostgreSQL service
 4. Set environment variables:
    - `SECRET_KEY` (generate one)
    - `DEBUG=False`
    - `ALLOWED_HOSTS=your-railway-domain.railway.app`
 5. Railway will automatically use the PostgreSQL `DATABASE_URL`
+
+**Note:** The project now uses a Dockerfile for more reliable builds. If Railway still tries to use Nixpacks, you can:
+- Force Dockerfile usage by setting the builder in Railway settings
+- Or ensure `railway.json` is present (it's configured to use Dockerfile)
 
 ## Heroku Deployment
 

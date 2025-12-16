@@ -74,10 +74,36 @@ WSGI_APPLICATION = 'cricket_platform.wsgi.application'
 # Database configuration - supports both SQLite (dev) and PostgreSQL (production)
 if os.environ.get('DATABASE_URL'):
     # Production: Use PostgreSQL from DATABASE_URL (Railway, Heroku, etc.)
-    import dj_database_url
-    DATABASES = {
-        'default': dj_database_url.config(default=os.environ.get('DATABASE_URL'))
-    }
+    try:
+        import dj_database_url
+        DATABASES = {
+            'default': dj_database_url.config(default=os.environ.get('DATABASE_URL'))
+        }
+    except ImportError:
+        # Fallback if dj-database-url is not installed
+        db_url = os.environ.get('DATABASE_URL')
+        # Simple parsing of DATABASE_URL (postgresql://user:pass@host:port/dbname)
+        import re
+        match = re.match(r'postgresql://([^:]+):([^@]+)@([^:]+):(\d+)/(.+)', db_url)
+        if match:
+            DATABASES = {
+                'default': {
+                    'ENGINE': 'django.db.backends.postgresql',
+                    'NAME': match.group(5),
+                    'USER': match.group(1),
+                    'PASSWORD': match.group(2),
+                    'HOST': match.group(3),
+                    'PORT': match.group(4),
+                }
+            }
+        else:
+            # Fallback to SQLite if parsing fails
+            DATABASES = {
+                'default': {
+                    'ENGINE': 'django.db.backends.sqlite3',
+                    'NAME': BASE_DIR / 'db.sqlite3',
+                }
+            }
 elif os.environ.get('DB_HOST'):
     # Production: Use PostgreSQL from individual environment variables
     DATABASES = {

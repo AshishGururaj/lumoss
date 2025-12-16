@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}Matches - Cricket Platform{% endblock %}
+
+{% block content %}
+<div class="card-header" style="margin-bottom: 1.5rem;">
+    <h1>Match Results</h1>
+    {% if is_admin %}
+        <a href="{% url 'matches:match_create' %}" class="btn btn-primary">Log Match Result</a>
+    {% endif %}
+</div>
+
+<div class="filters" style="margin-bottom: 1.5rem;">
+    <div class="filter-group">
+        <label for="status">Filter by Status:</label>
+        <select id="status" onchange="filterMatches()">
+            <option value="">All</option>
+            <option value="SCHEDULED" {% if status_filter == 'SCHEDULED' %}selected{% endif %}>Scheduled</option>
+            <option value="LIVE" {% if status_filter == 'LIVE' %}selected{% endif %}>Live</option>
+            <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed</option>
+        </select>
+    </div>
+</div>
+
+{% if matches %}
+    {% for match in matches %}
+    <div class="match-card">
+        <div class="match-header">
+            <div>
+                <strong>{{ match.fixture.match_date|date:"F d, Y" }} at {{ match.fixture.match_date|time:"g:i A" }}</strong>
+                {% if match.fixture.venue %}
+                    <div style="font-size: 0.875rem; color: #7f8c8d; margin-top: 0.25rem;">📍 {{ match.fixture.venue }}</div>
+                {% endif %}
+            </div>
+            <span class="match-status status-{{ match.fixture.status|lower }}">{{ match.fixture.get_status_display }}</span>
+        </div>
+        <div class="match-teams">
+            <div class="team">
+                <div class="team-name">{{ match.fixture.team1.name }}</div>
+                <div class="team-score">{{ match.team1_score }}/{{ match.team1_wickets }}</div>
+                <div style="font-size: 0.875rem; color: #7f8c8d;">{{ match.team1_overs }} overs</div>
+            </div>
+            <div class="vs">VS</div>
+            <div class="team">
+                <div class="team-name">{{ match.fixture.team2.name }}</div>
+                <div class="team-score">{{ match.team2_score }}/{{ match.team2_wickets }}</div>
+                <div style="font-size: 0.875rem; color: #7f8c8d;">{{ match.team2_overs }} overs</div>
+            </div>
+        </div>
+        {% if match.result %}
+            <div style="text-align: center; margin-top: 1rem; font-weight: 600; color: #27ae60;">
+                Winner: {{ match.winner.name|default:"Tie/No Result" }}
+            </div>
+        {% endif %}
+        <div style="text-align: center; margin-top: 1rem;">
+            <a href="{% url 'matches:match_detail' match.pk %}" class="btn btn-primary btn-small">View Details</a>
+            {% if is_admin %}
+                <a href="{% url 'matches:match_edit' match.pk %}" class="btn btn-secondary btn-small">Edit</a>
+                <a href="{% url 'matches:match_delete' match.pk %}" class="btn btn-danger btn-small" onclick="return confirm('Delete this match result?')">Delete</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🏏</div>
+        <p>No match results found</p>
+        {% if is_admin %}
+            <a href="{% url 'matches:match_create' %}" class="btn btn-primary" style="margin-top: 1rem;">Log First Match</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<script>
+function filterMatches() {
+    const status = document.getElementById('status').value;
+    const url = new URL(window.location.href);
+    if (status) {
+        url.searchParams.set('status', status);
+    } else {
+        url.searchParams.delete('status');
+    }
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}
+

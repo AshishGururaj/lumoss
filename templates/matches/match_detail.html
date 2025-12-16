@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block title %}Match Details - Cricket Platform{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h1>Match Details</h1>
+        {% if is_admin %}
+            <div class="action-buttons">
+                <a href="{% url 'matches:match_edit' match.pk %}" class="btn btn-secondary">Edit</a>
+                <a href="{% url 'matches:match_delete' match.pk %}" class="btn btn-danger" onclick="return confirm('Delete this match result?')">Delete</a>
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="margin-bottom: 2rem;">
+        <div style="text-align: center; margin-bottom: 1rem;">
+            <strong style="font-size: 1.2rem;">{{ match.fixture.match_date|date:"F d, Y" }} at {{ match.fixture.match_date|time:"g:i A" }}</strong>
+            {% if match.fixture.venue %}
+                <div style="color: #7f8c8d; margin-top: 0.5rem;">📍 {{ match.fixture.venue }}</div>
+            {% endif %}
+            <div style="margin-top: 0.5rem;">
+                <span class="match-status status-{{ match.fixture.status|lower }}">{{ match.fixture.get_status_display }}</span>
+            </div>
+        </div>
+
+        <div class="match-teams" style="margin: 2rem 0;">
+            <div class="team">
+                <div class="team-name">{{ match.fixture.team1.name }}</div>
+                <div class="team-score" style="font-size: 2rem;">{{ match.team1_score }}/{{ match.team1_wickets }}</div>
+                <div style="font-size: 1rem; color: #7f8c8d; margin-top: 0.5rem;">{{ match.team1_overs }} overs</div>
+            </div>
+            <div class="vs" style="font-size: 1.5rem;">VS</div>
+            <div class="team">
+                <div class="team-name">{{ match.fixture.team2.name }}</div>
+                <div class="team-score" style="font-size: 2rem;">{{ match.team2_score }}/{{ match.team2_wickets }}</div>
+                <div style="font-size: 1rem; color: #7f8c8d; margin-top: 0.5rem;">{{ match.team2_overs }} overs</div>
+            </div>
+        </div>
+
+        {% if match.result %}
+            <div style="text-align: center; padding: 1.5rem; background-color: #d4edda; border-radius: 8px; margin: 1.5rem 0;">
+                <div style="font-size: 1.2rem; font-weight: 600; color: #155724; margin-bottom: 0.5rem;">
+                    Winner: {{ match.winner.name|default:"Tie/No Result" }}
+                </div>
+                <div style="color: #155724;">Result: {{ match.get_result_display }}</div>
+            </div>
+        {% endif %}
+
+        {% if match.man_of_the_match %}
+            <div style="text-align: center; padding: 1rem; background-color: #fff3cd; border-radius: 8px; margin: 1rem 0;">
+                <strong>Man of the Match:</strong> {{ match.man_of_the_match }}
+            </div>
+        {% endif %}
+
+        {% if match.notes %}
+            <div style="margin-top: 1.5rem; padding: 1rem; background-color: #f8f9fa; border-radius: 8px;">
+                <strong>Notes:</strong>
+                <p style="margin-top: 0.5rem; white-space: pre-wrap;">{{ match.notes }}</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <div style="text-align: center; margin-top: 2rem;">
+        <a href="{% url 'matches:match_list' %}" class="btn btn-secondary">Back to Matches</a>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+
+{% block title %}Players - Cricket Platform{% endblock %}
+
+{% block content %}
+<div class="card-header" style="margin-bottom: 1.5rem;">
+    <h1>Players</h1>
+    {% if is_admin %}
+        <a href="{% url 'teams:player_create' %}" class="btn btn-primary">Add Player</a>
+    {% endif %}
+</div>
+
+<div class="filters" style="margin-bottom: 1.5rem;">
+    <div class="filter-group">
+        <label for="team_filter">Filter by Team:</label>
+        <select id="team_filter" onchange="filterByTeam()">
+            <option value="">All Teams</option>
+            {% for team in teams %}
+                <option value="{{ team.pk }}" {% if selected_team == team.pk %}selected{% endif %}>{{ team.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+{% if players %}
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Team</th>
+                    <th>Role</th>
+                    <th>Jersey #</th>
+                    {% if is_admin %}
+                        <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                <tr>
+                    <td><strong>{{ player.name }}</strong></td>
+                    <td>{{ player.team.short_name }}</td>
+                    <td>{{ player.get_role_display }}</td>
+                    <td>{{ player.jersey_number|default:"-" }}</td>
+                    {% if is_admin %}
+                        <td class="action-buttons">
+                            <a href="{% url 'teams:player_edit' player.pk %}" class="btn btn-secondary btn-small">Edit</a>
+                            <a href="{% url 'teams:player_delete' player.pk %}" class="btn btn-danger btn-small" onclick="return confirm('Delete this player?')">Delete</a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">👤</div>
+        <p>No players registered yet</p>
+        {% if is_admin %}
+            <a href="{% url 'teams:player_create' %}" class="btn btn-primary" style="margin-top: 1rem;">Add First Player</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<script>
+function filterByTeam() {
+    const teamId = document.getElementById('team_filter').value;
+    if (teamId) {
+        window.location.href = "{% url 'teams:player_list_by_team' 0 %}".replace('0', teamId);
+    } else {
+        window.location.href = "{% url 'teams:player_list' %}";
+    }
+}
+</script>
+{% endblock %}
+

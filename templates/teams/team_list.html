@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Teams - Cricket Platform{% endblock %}
+
+{% block content %}
+<div class="card-header" style="margin-bottom: 1.5rem;">
+    <h1>Teams</h1>
+    {% if is_admin %}
+        <a href="{% url 'teams:team_create' %}" class="btn btn-primary">Add Team</a>
+    {% endif %}
+</div>
+
+{% if teams %}
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Team Name</th>
+                    <th>Short Name</th>
+                    <th>Players</th>
+                    {% if is_admin %}
+                        <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in teams %}
+                <tr>
+                    <td><strong>{{ team.name }}</strong></td>
+                    <td>{{ team.short_name }}</td>
+                    <td>{{ team.player_count }}</td>
+                    {% if is_admin %}
+                        <td class="action-buttons">
+                            <a href="{% url 'teams:team_edit' team.pk %}" class="btn btn-secondary btn-small">Edit</a>
+                            <a href="{% url 'teams:player_list_by_team' team.pk %}" class="btn btn-primary btn-small">Players</a>
+                            <a href="{% url 'teams:team_delete' team.pk %}" class="btn btn-danger btn-small" onclick="return confirm('Delete this team?')">Delete</a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">🏏</div>
+        <p>No teams registered yet</p>
+        {% if is_admin %}
+            <a href="{% url 'teams:team_create' %}" class="btn btn-primary" style="margin-top: 1rem;">Add First Team</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}
+

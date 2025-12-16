@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Fixtures - Cricket Platform{% endblock %}
+
+{% block content %}
+<div class="card-header" style="margin-bottom: 1.5rem;">
+    <h1>Fixtures</h1>
+    {% if is_admin %}
+        <div class="action-buttons">
+            <a href="{% url 'fixtures:fixture_create' %}" class="btn btn-primary">Create Fixture</a>
+            <a href="{% url 'fixtures:fixture_auto_generate' %}" class="btn btn-success" onclick="return confirm('Generate fixtures for all teams?')">Auto-Generate</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="filters" style="margin-bottom: 1.5rem;">
+    <div class="filter-group">
+        <label for="status">Filter by Status:</label>
+        <select id="status" onchange="filterFixtures()">
+            <option value="">All</option>
+            <option value="SCHEDULED" {% if status_filter == 'SCHEDULED' %}selected{% endif %}>Scheduled</option>
+            <option value="LIVE" {% if status_filter == 'LIVE' %}selected{% endif %}>Live</option>
+            <option value="COMPLETED" {% if status_filter == 'COMPLETED' %}selected{% endif %}>Completed</option>
+            <option value="CANCELLED" {% if status_filter == 'CANCELLED' %}selected{% endif %}>Cancelled</option>
+        </select>
+    </div>
+</div>
+
+{% if fixtures %}
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Team 1</th>
+                    <th>Team 2</th>
+                    <th>Venue</th>
+                    <th>Status</th>
+                    {% if is_admin %}
+                        <th>Actions</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for fixture in fixtures %}
+                <tr>
+                    <td>{{ fixture.match_date|date:"M d, Y" }}<br>{{ fixture.match_date|time:"g:i A" }}</td>
+                    <td><strong>{{ fixture.team1.name }}</strong></td>
+                    <td><strong>{{ fixture.team2.name }}</strong></td>
+                    <td>{{ fixture.venue|default:"-" }}</td>
+                    <td><span class="match-status status-{{ fixture.status|lower }}">{{ fixture.get_status_display }}</span></td>
+                    {% if is_admin %}
+                        <td class="action-buttons">
+                            <a href="{% url 'fixtures:fixture_edit' fixture.pk %}" class="btn btn-secondary btn-small">Edit</a>
+                            {% if not fixture.match %}
+                                <a href="{% url 'matches:match_create_from_fixture' fixture.pk %}" class="btn btn-primary btn-small">Log Result</a>
+                            {% else %}
+                                <a href="{% url 'matches:match_detail' fixture.match.pk %}" class="btn btn-primary btn-small">View Result</a>
+                            {% endif %}
+                            <a href="{% url 'fixtures:fixture_delete' fixture.pk %}" class="btn btn-danger btn-small" onclick="return confirm('Delete this fixture?')">Delete</a>
+                        </td>
+                    {% else %}
+                        {% if fixture.match %}
+                            <td><a href="{% url 'matches:match_detail' fixture.match.pk %}" class="btn btn-primary btn-small">View Result</a></td>
+                        {% endif %}
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">📅</div>
+        <p>No fixtures scheduled yet</p>
+        {% if is_admin %}
+            <a href="{% url 'fixtures:fixture_create' %}" class="btn btn-primary" style="margin-top: 1rem;">Create First Fixture</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<script>
+function filterFixtures() {
+    const status = document.getElementById('status').value;
+    const url = new URL(window.location.href);
+    if (status) {
+        url.searchParams.set('status', status);
+    } else {
+        url.searchParams.delete('status');
+    }
+    window.location.href = url.toString();
+}
+</script>
+{% endblock %}
+

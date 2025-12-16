@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Match - Cricket Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 500px; margin: 3rem auto;">
+    <div class="card-header">
+        <h2 class="card-title">Delete Match Result</h2>
+    </div>
+    <p style="margin-bottom: 1.5rem;">Are you sure you want to delete the match result for <strong>{{ match.fixture.team1.name }} vs {{ match.fixture.team2.name }}</strong>? This action cannot be undone and will affect the points table.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="action-buttons">
+            <button type="submit" class="btn btn-danger">Delete</button>
+            <a href="{% url 'matches:match_detail' match.pk %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+

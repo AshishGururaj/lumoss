@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Match Result - Cricket Platform{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 700px; margin: 0 auto;">
+    <div class="card-header">
+        <h2 class="card-title">{{ action }} Match Result</h2>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.fixture.id_for_label }}">Fixture</label>
+            {{ form.fixture }}
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0;">
+            <div>
+                <h3 style="margin-bottom: 1rem; color: #2c3e50;">
+                    {% if fixture %}{{ fixture.team1.name }}{% elif match %}{{ match.fixture.team1.name }}{% else %}Team 1{% endif %}
+                </h3>
+                <div class="form-group">
+                    <label for="{{ form.team1_score.id_for_label }}">Score</label>
+                    {{ form.team1_score }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.team1_wickets.id_for_label }}">Wickets</label>
+                    {{ form.team1_wickets }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.team1_overs.id_for_label }}">Overs</label>
+                    {{ form.team1_overs }}
+                </div>
+            </div>
+            <div>
+                <h3 style="margin-bottom: 1rem; color: #2c3e50;">
+                    {% if fixture %}{{ fixture.team2.name }}{% elif match %}{{ match.fixture.team2.name }}{% else %}Team 2{% endif %}
+                </h3>
+                <div class="form-group">
+                    <label for="{{ form.team2_score.id_for_label }}">Score</label>
+                    {{ form.team2_score }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.team2_wickets.id_for_label }}">Wickets</label>
+                    {{ form.team2_wickets }}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.team2_overs.id_for_label }}">Overs</label>
+                    {{ form.team2_overs }}
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.result.id_for_label }}">Result</label>
+            {{ form.result }}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.man_of_the_match.id_for_label }}">Man of the Match (Optional)</label>
+            {{ form.man_of_the_match }}
+        </div>
+        <div class="form-group">
+            <label for="{{ form.notes.id_for_label }}">Notes (Optional)</label>
+            {{ form.notes }}
+        </div>
+        <div class="action-buttons">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a href="{% url 'matches:match_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
